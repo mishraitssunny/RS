@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Descriptions</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f0f0f0;
+        }
+
+        .highlight {
+            background: #e6fffa;
+            color: #006064;
+            font-weight: bold;
+        }
+
+        .empty {
+            color: #aaa;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Product Description Debugger</h1>
+    <p>Loading data from Supabase...</p>
+    <table id="debug-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description (Raw)</th>
+                <th>Description Length</th>
+            </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+    </table>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script>
+        async function runDebug() {
+            if (!supabase) {
+                document.body.innerHTML += "<h2 style='color:red'>Supabase not found!</h2>";
+                return;
+            }
+
+            const { data, error } = await supabase.from('products').select('*');
+
+            if (error) {
+                document.body.innerHTML += `<h2 style='color:red'>Error: ${error.message}</h2>`;
+                return;
+            }
+
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = data.map(p => {
+                const desc = p.description || "";
+                const isEmpty = !desc.trim();
+                return `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.name}</td>
+                        <td class="${isEmpty ? 'empty' : 'highlight'}">${isEmpty ? '[EMPTY/NULL]' : desc.replace(/\n/g, '<br>')}</td>
+                        <td>${desc.length} chars</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        runDebug();
+    </script>
+</body>
+
+</html>

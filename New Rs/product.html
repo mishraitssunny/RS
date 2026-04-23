@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - RS Projects</title>
+    <meta name="description"
+        content="View product details, price and availability. Add to cart and order with Cash on Delivery.">
+    <meta property="og:title" content="Product Details - RS Projects">
+    <meta property="og:description" content="View product details, price and availability.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Modern Detail Page Design */
+        .product-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: start;
+            margin-top: 2rem;
+        }
+
+        .detail-img-card {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 100px;
+        }
+
+        .detail-img-card img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Detail page: OUT OF STOCK badge removal styles (logic removed) */
+        #product-detail-main .out-of-stock-badge,
+        .out-of-stock-badge {
+            display: none !important;
+        }
+
+        .detail-info {
+            padding: 1rem 0;
+        }
+
+        .detail-badge-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .cat-badge {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 6px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .detail-info h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            line-height: 1.1;
+            letter-spacing: -2px;
+        }
+
+        .detail-price {
+            font-size: 2.75rem;
+            color: var(--primary-dark);
+            font-weight: 800;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .detail-original-price {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            font-weight: 500;
+        }
+
+        .detail-desc {
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            max-width: 600px;
+            white-space: pre-line;
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            position: relative;
+        }
+
+        .detail-desc:empty::before {
+            content: 'No description provided';
+            font-style: italic;
+            opacity: 0.6;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .detail-add-btn {
+            flex: 1;
+            background: #ffffff;
+            color: var(--primary);
+            border: 2px solid var(--border-light);
+            padding: 18px 30px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .detail-add-btn:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .detail-buy-btn {
+            flex: 1.5;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 30px rgba(139, 92, 246, 0.25);
+        }
+
+        .detail-buy-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.35);
+            filter: brightness(1.1);
+        }
+
+        .detail-edit-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .detail-edit-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: rotate(15deg);
+        }
+
+        .detail-features {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 3rem;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .detail-features li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .detail-features i {
+            color: #10b981;
+            font-size: 1.25rem;
+        }
+
+        /* Mobile Revolution */
+        @media (max-width: 768px) {
+            .section {
+                padding: 0;
+                /* Bleed to edges */
+            }
+
+            .product-detail-grid {
+                display: block;
+                /* Stack vertically */
+                margin-top: 0;
+            }
+
+            .detail-img-card {
+                min-height: 380px;
+                padding: 30px;
+                border-radius: 0 0 40px 40px;
+                /* Rounded only at bottom */
+                border: none;
+                background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+                position: relative;
+                top: 0;
+                margin-bottom: 0;
+            }
+
+            .detail-info {
+                padding: 2.5rem 6% 4rem;
+                background: white;
+                margin-top: 0;
+                /* Removed negative margin to fix overlap */
+                border-radius: 0;
+                /* Flat look for simpler mobile layout */
+                box-shadow: none;
+                position: relative;
+                z-index: 5;
+            }
+
+            .detail-badge-group {
+                margin-bottom: 1rem;
+            }
+
+            .detail-info h1 {
+                font-size: 2.25rem;
+                margin-bottom: 0.5rem;
+                letter-spacing: -1px;
+            }
+
+            .detail-price {
+                font-size: 2.25rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .detail-desc {
+                font-size: 1.05rem;
+                margin-bottom: 2rem;
+                line-height: 1.6;
+            }
+
+            .detail-actions {
+                position: relative;
+                margin-top: 1.5rem;
+                background: transparent;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                padding: 0;
+                display: flex;
+                gap: 12px;
+                border-top: none;
+                box-shadow: none;
+                z-index: 5;
+                margin-bottom: 2rem;
+            }
+
+            .detail-add-btn {
+                padding: 12px 24px;
+                border-radius: 18px;
+                flex: 1;
+                font-size: 1.1rem;
+                font-weight: 700;
+                background: white;
+                border: 1.5px solid #e2e8f0;
+                color: #1e293b;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+                height: 56px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            }
+
+            .detail-buy-btn {
+                padding: 12px 24px;
+                border-radius: 18px;
+                flex: 1.8;
+                font-size: 1.1rem;
+                font-weight: 700;
+                height: 56px;
+                background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+                color: white;
+                border: none;
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.25);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .detail-edit-btn {
+                width: 52px;
+                height: 52px;
+                border-radius: 16px;
+            }
+
+            .detail-features {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding-top: 2rem;
+                margin-top: 2rem;
+            }
+
+            .payment-info {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">RS<span>PROJECTS</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="orders.html">Orders</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-icons">
+            <div class="navbar-search">
+                <input type="text" id="navbar-search" placeholder="Search products..." class="navbar-search-input"
+                    aria-label="Search products" onkeyup="handleNavbarSearch()">
+                <button class="navbar-search-btn" onclick="performSearch()" aria-label="Search"><i
+                        class="fa-solid fa-magnifying-glass"></i></button>
+                <div class="navbar-search-results" id="navbar-search-results"></div>
+            </div>
+            <button class="mobile-search-icon" onclick="toggleMobileSearch()" aria-label="Open search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="cart.html" class="cart-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="cart-count">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay (Backdrop) -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Mobile Sidebar -->
+    <div class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-header">
+            <a href="index.html" class="logo">RS<span>PROJECTS</span></a>
+            <button class="mobile-close-btn" onclick="toggleMobileMenu()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+
+        <div class="mobile-sidebar-content">
+            <!-- Dynamic Profile Card (handled by auth.js) -->
+            <div id="mobile-profile-section"></div>
+
+            <ul class="mobile-nav-links">
+                <li><a href="index.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-home"></i> Home</a></li>
+                <li><a href="shop.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-cart-shopping"></i> Shop</a>
+                </li>
+                <li><a href="orders.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-clipboard-list"></i>
+                        Orders</a></li>
+                <li><a href="about.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-circle-plus"></i> About</a>
+                </li>
+                <li><a href="contact.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-envelope"></i> Contact</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="mobile-sidebar-footer" id="mobile-logout-container" style="display: none;">
+            <button onclick="Auth.logout()" class="mobile-logout-btn">
+                <i class="fa-solid fa-power-off"></i> Log Out
+            </button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="product-detail-grid" id="product-detail-main">
+            <div class="detail-img-card" id="detail-image">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+            </div>
+            <div class="detail-info">
+                <div class="detail-badge-group">
+                    <span class="product-category" id="detail-category">Category</span>
+                </div>
+                <h1 id="detail-name">Loading Product...</h1>
+                <div class="detail-price" id="detail-price">₹0</div>
+
+                <div class="detail-desc" id="detail-desc">
+                    Loading description...
+                </div>
+
+                <div class="detail-actions">
+                    <button class="detail-add-btn" id="detail-add-btn">
+                        <i class="fa-solid fa-cart-shopping"></i> Add
+                    </button>
+                    <button class="detail-buy-btn" id="detail-buy-btn">
+                        <i class="fa-solid fa-bolt"></i> Buy Now
+                    </button>
+                    <button class="detail-edit-btn" id="detail-edit-btn" onclick="goToAdminEdit()" title="Edit Product">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                </div>
+
+
+                <ul class="detail-features" id="detail-features"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products Section -->
+    <div class="section related-products-section"
+        style="background: #fff; border-top: 1px solid var(--border-light); padding: 2rem 0; margin-top: 3rem;">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 16px;">
+            <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1.5rem;">You
+                might also like</h2>
+
+            <!-- Horizontal Scroll Container for Mobile -->
+            <div id="related-products-grid" class="amazon-scroll-container">
+                <!-- Related products will be injected here -->
+                <div style="text-align: center; color: var(--text-secondary); width: 100%; padding: 2rem;">Loading
+                    recommendations...</div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .amazon-scroll-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 16px;
+            padding-bottom: 20px;
+            /* Space for scrollbar */
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .amazon-scroll-container::-webkit-scrollbar {
+            display: none;
+            /* Chrome/Safari */
+        }
+
+        .amazon-card {
+            flex: 0 0 160px;
+            /* Fixed width for mobile cards */
+            scroll-snap-align: start;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .amazon-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .amazon-card-img {
+            width: 100%;
+            height: 160px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .amazon-card-img img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .amazon-card-body {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .amazon-title {
+            font-size: 0.9rem;
+            line-height: 1.3;
+            height: 2.6rem;
+            /* 2 lines max */
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            color: #0f1111;
+        }
+
+        .amazon-rating {
+            font-size: 0.8rem;
+            color: #d3d3d3;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .amazon-rating i.filled {
+            color: #feaa2b;
+        }
+
+        .amazon-price {
+            margin-top: 4px;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .amazon-price-current {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f1111;
+        }
+
+        .amazon-price-old {
+            font-size: 0.8rem;
+            color: #565959;
+            text-decoration: line-through;
+        }
+
+        @media (min-width: 768px) {
+            .amazon-scroll-container {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                overflow-x: visible;
+                padding-bottom: 0;
+            }
+
+            .amazon-card {
+                width: auto;
+                flex: none;
+            }
+        }
+    </style>
+
+    <footer>
+
+        <div class="footer-bottom">
+            <div class="footer-bottom-content">
+                <p>&copy; 2024. All rights reserved. | <span class="designer">Designed by sunny
+                        mishra</span> | <a href="admin.html"
+                        style="color: inherit; text-decoration: none; opacity: 0.5; font-size: 0.8rem;">Admin
+                        Control</a></p>
+                <div class="payment-methods">
+                    <span class="cod-badge-large"><i class="fa-solid fa-truck-fast"></i> Cash on Delivery
+                        Available</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="products.js"></script>
+    <script src="cart.js"></script>
+    <script>
+
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text ?? '').replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function getIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id') || params.get('pid') || '';
+        }
+
+        /** Extraction of image URL only. */
+        function getCleanImageUrl(imageValue) {
+            if (!imageValue || typeof imageValue !== 'string') return null;
+            var str = imageValue.trim();
+            var looksLikeHtml = str.indexOf('<') !== -1 || str.indexOf('out-of-stock-badge') !== -1 || str.indexOf('</div>') !== -1;
+            if (looksLikeHtml || str.indexOf('<img') !== -1) {
+                var quoted = str.match(/src=["']([^"']+)["']/i);
+                if (quoted) return quoted[1];
+                var unquoted = str.match(/src=([^\s>]+)/i);
+                return unquoted ? unquoted[1].replace(/^["']|["']$/g, '') : null;
+            }
+            if (str.indexOf('http') === 0 || str.indexOf('/') === 0 || str.indexOf('data:') === 0) return str;
+            return null;
+        }
+
+        function renderProductDetail(p) {
+            document.title = `${p.name} - RS Projects`;
+
+            const imgWrap = document.getElementById('detail-image');
+            const nameEl = document.getElementById('detail-name');
+            const catEl = document.getElementById('detail-category');
+            const priceEl = document.getElementById('detail-price');
+            const descEl = document.getElementById('detail-desc');
+            const featuresEl = document.getElementById('detail-features');
+            const addBtn = document.getElementById('detail-add-btn');
+            const buyBtn = document.getElementById('detail-buy-btn');
+            const editBtn = document.getElementById('detail-edit-btn');
+            const stockBadge = document.getElementById('stock-status-badge');
+
+            // Stock helper (restored)
+            function isProductInStock(p) {
+                if (!p) return false;
+                const stockNum = p.stock != null && p.stock !== '' ? Number(p.stock) : NaN;
+                if (!Number.isNaN(stockNum)) return stockNum > 0;
+                if (typeof p.in_stock === 'boolean') return p.in_stock;
+                if (p.in_stock === 'true' || p.in_stock === true) return true;
+                if (p.in_stock === 'false' || p.in_stock === false) return false;
+                return true;
+            }
+
+            const safeName = escapeHtml(p.name);
+            const safeCat = escapeHtml(p.category);
+            const price = Number(p.price ?? 0);
+            const originalPrice = p.original_price ? Number(p.original_price) : null;
+            const hasDiscount = originalPrice && originalPrice > price;
+
+            // Image: ONLY use a clean URL. If DB has stored full card HTML (with OUT OF STOCK badge), we extract URL only — never inject HTML.
+            // Problem was: one product's image column had badge HTML; fixing that product in admin fixed all. So source = DB image column, not cache.
+            let imgSrc = null;
+            if (p.image && typeof p.image === 'string') {
+                const str = p.image.trim();
+                const looksLikeHtml = str.includes('<') || str.includes('out-of-stock-badge') || str.includes('</div>');
+                if (looksLikeHtml || str.includes('<img')) {
+                    const quoted = str.match(/src=["']([^"']+)["']/i);
+                    if (quoted) imgSrc = quoted[1];
+                    else {
+                        const unquoted = str.match(/src=([^\s>]+)/i);
+                        imgSrc = unquoted ? unquoted[1].replace(/^["']|["']$/g, '') : null;
+                    }
+                } else if (str.startsWith('http') || str.startsWith('/') || str.startsWith('data:')) {
+                    imgSrc = str;
+                }
+            }
+            if (imgSrc) {
+                try {
+                    const u = new URL(imgSrc, window.location.origin);
+                    u.searchParams.delete('overlay');
+                    u.searchParams.delete('outofstock');
+                    u.searchParams.delete('badge');
+                    u.searchParams.delete('version');
+                    imgSrc = u.toString();
+                } catch (_) { }
+                const safeUrl = escapeHtml(imgSrc);
+                imgWrap.textContent = '';
+                const img = document.createElement('img');
+                img.src = safeUrl;
+                img.alt = safeName;
+                img.loading = 'lazy';
+                imgWrap.appendChild(img);
+            } else {
+                imgWrap.textContent = '';
+                imgWrap.innerHTML = '<i class="fa-solid fa-image" style="font-size: 3rem; opacity: 0.2;"></i>';
+            }
+
+            // Apply professional out-of-stock class and badge
+            const inStock = isProductInStock(p);
+            if (!inStock) {
+                imgWrap.classList.add('is-out-of-stock');
+                // Ensure no double badges
+                const existingBadge = imgWrap.querySelector('.out-of-stock-badge');
+                if (!existingBadge) {
+                    const badge = document.createElement('div');
+                    badge.className = 'out-of-stock-badge';
+                    badge.textContent = 'Sold Out';
+                    imgWrap.appendChild(badge);
+                }
+            } else {
+                imgWrap.classList.remove('is-out-of-stock');
+                imgWrap.querySelector('.out-of-stock-badge')?.remove();
+            }
+
+            const mainGrid = document.getElementById('product-detail-main');
+            if (mainGrid) {
+                mainGrid.classList.toggle('is-out-of-stock', !inStock);
+            }
+
+            // Stock Status Indicator
+            if (stockBadge) {
+                if (inStock) {
+                    stockBadge.innerHTML = `<span style="background: #dcfce7; color: #166534; padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #bbf7d0;"><i class="fa-solid fa-circle-check"></i> In Stock</span>`;
+                } else {
+                    stockBadge.innerHTML = `<span style="background: #fee2e2; color: #991b1b; padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #fecaca;"><i class="fa-solid fa-circle-xmark"></i> Currently Unavailable</span>`;
+                }
+            }
+
+            removeDetailPageOutOfStockBadge();
+
+            nameEl.textContent = p.name || 'Product';
+            catEl.innerHTML = `<span class="cat-badge">${safeCat}</span>`;
+            priceEl.innerHTML = `
+                <span>₹${price.toLocaleString('en-IN')}</span>
+                ${hasDiscount ? `<span class="detail-original-price">₹${originalPrice.toLocaleString('en-IN')}</span>` : ''}
+            `;
+
+
+            // Description
+            const desc = (p.description || '').trim();
+
+            if (desc) {
+                descEl.innerHTML = desc.replace(/\n/g, '<br>'); // Preserve line breaks
+            } else {
+                descEl.innerHTML = `<p style="color: var(--text-secondary); font-style: italic;">No description available for this product.</p>`;
+            }
+
+            // Features
+            const defaultFeatures = [
+                'High-precision performance',
+                'Factory tested & certified',
+                'Universal compatibility',
+                'Low power consumption'
+            ];
+            const displayFeatures = desc.split('\n').length > 2
+                ? desc.split('\n').slice(0, 4)
+                : defaultFeatures;
+
+            featuresEl.innerHTML = `
+                <li style="color: #059669; font-weight: 700; margin-bottom: 0.5rem;">
+                    <i class="fa-solid fa-truck-fast"></i> Cash on Delivery Available
+                </li>
+            ` + displayFeatures
+                    .map(f => `<li><i class="fa-solid fa-check-double"></i> ${escapeHtml(f.trim())}</li>`)
+                    .join('');
+
+            addBtn.innerHTML = inStock ? '<i class="fa-solid fa-cart-shopping"></i> Add' : 'Out of Stock';
+            addBtn.disabled = !inStock;
+            addBtn.setAttribute('data-product-id', String(p.id));
+            addBtn.setAttribute('data-product-name', String(p.name || ''));
+            addBtn.setAttribute('data-product-price', String(price));
+            addBtn.setAttribute('data-product-image', String(p.image || ''));
+            addBtn.onclick = inStock ? () => addProductToCart(addBtn) : null;
+
+            // Buy now setup
+            buyBtn.innerHTML = inStock ? '<i class="fa-solid fa-bolt"></i> Buy Now' : 'Temporarily Unavailable';
+            buyBtn.disabled = !inStock;
+            buyBtn.style.opacity = inStock ? '1' : '0.6';
+            buyBtn.onclick = inStock ? async () => {
+                await addProductToCart(addBtn);
+                window.location.href = 'checkout.html';
+            } : null;
+
+            // Admin Edit Button
+            checkAdminStatus().then(isAdmin => {
+                if (editBtn) editBtn.style.display = isAdmin ? 'flex' : 'none';
+            });
+        }
+
+        async function checkAdminStatus() {
+            if (typeof Auth === 'undefined' || !Auth.user) return false;
+            try {
+                const { data } = await supabase.from('profiles').select('role').eq('id', Auth.user.id).single();
+                return data && data.role === 'admin';
+            } catch (e) { return false; }
+        }
+
+        function goToAdminEdit() {
+            const pid = getIdFromUrl();
+            window.location.href = `admin.html?edit=${pid}`;
+        }
+
+        function showNotFound() {
+            document.getElementById('detail-name').textContent = 'Product not found';
+            document.getElementById('detail-category').textContent = '—';
+            document.getElementById('detail-price').textContent = '₹0';
+            document.getElementById('detail-image').textContent = 'Not Found';
+            document.getElementById('detail-desc').innerHTML = `<p style="color: var(--text-secondary);">This product link is invalid. Please go back to the shop.</p>`;
+            document.getElementById('detail-features').innerHTML = '';
+            const btn = document.getElementById('detail-add-btn');
+            btn.disabled = true;
+            btn.textContent = 'Unavailable';
+            clearRelatedProductsSection();
+        }
+
+        function clearRelatedProductsSection() {
+            const container = document.getElementById('related-products-grid');
+            if (container) {
+                container.innerHTML = '<p style="width: 100%; text-align: center; color: var(--text-secondary); padding: 2rem;">No recommendations for this product.</p>';
+            }
+        }
+
+        function removeDetailPageOutOfStockBadge() {
+            const main = document.getElementById('product-detail-main');
+            if (!main) return;
+
+            // Only remove badges that AREN'T our new professional ones
+            main.querySelectorAll('[class*="out-of-stock-badge"], [class*="outofstock"]').forEach(el => {
+                if (!el.classList.contains('out-of-stock-badge')) {
+                    el.remove();
+                }
+            });
+
+            var stockBadgeEl = document.getElementById('stock-status-badge');
+            var walker = document.createTreeWalker(main, NodeFilter.SHOW_ELEMENT, null, false);
+            var node, toRemove = [];
+            while ((node = walker.nextNode())) {
+                if (stockBadgeEl && stockBadgeEl.contains(node)) continue;
+                // Don't remove our new professional pill badge
+                if (node.classList.contains('out-of-stock-badge')) continue;
+
+                var t = (node.textContent || '').trim();
+                if (t === 'OUT OF STOCK' || (t.length <= 20 && t.toUpperCase().indexOf('OUT OF STOCK') !== -1)) {
+                    // Check if it's likely a legacy injection from DB 
+                    if (node.tagName === 'DIV' || node.tagName === 'SPAN') toRemove.push(node);
+                }
+            }
+            toRemove.forEach(el => el.remove());
+        }
+
+        document.addEventListener('DOMContentLoaded', function runBadgeCleanup() {
+            removeDetailPageOutOfStockBadge();
+            setTimeout(removeDetailPageOutOfStockBadge, 100);
+            setTimeout(removeDetailPageOutOfStockBadge, 500);
+        });
+
+        // Wait for product list to load (from products.js)
+        document.addEventListener('productsLoaded', () => {
+            const pid = getIdFromUrl();
+            if (!pid) {
+                showNotFound();
+                return;
+            }
+            const products = Array.isArray(window.products) ? window.products : [];
+            const p = products.find(x => String(x.id) === String(pid));
+            if (!p) {
+                showNotFound();
+                return;
+            }
+            renderProductDetail(p);
+            renderRelatedProducts(p);
+        });
+
+        // If products failed to load, clear loading state so related section doesn't hang
+        document.addEventListener('productsLoadError', () => {
+            clearRelatedProductsSection();
+        });
+
+        // Fallback if event already fired before listener attached
+        document.addEventListener('DOMContentLoaded', () => {
+            const pid = getIdFromUrl();
+            if (!pid) {
+                showNotFound();
+                return;
+            }
+            const products = Array.isArray(window.products) ? window.products : [];
+            if (products.length > 0) {
+                const p = products.find(x => String(x.id) === String(pid));
+                if (!p) {
+                    showNotFound();
+                    return;
+                }
+                renderProductDetail(p);
+                renderRelatedProducts(p);
+            }
+        });
+
+        function renderRelatedProducts(currentProduct) {
+            const container = document.getElementById('related-products-grid');
+            if (!container) return;
+            const products = Array.isArray(window.products) ? window.products : [];
+            if (products.length === 0) {
+                container.innerHTML = '<p style="width: 100%; text-align: center; color: var(--text-secondary); padding: 2rem;">No products available.</p>';
+                return;
+            }
+            if (!currentProduct || currentProduct.id == null) {
+                container.innerHTML = '<p style="width: 100%; text-align: center; color: var(--text-secondary); padding: 2rem;">No recommendations available.</p>';
+                return;
+            }
+
+            // Simple recommendation logic: Same category, excluding current
+            const currentId = String(currentProduct.id);
+            let related = products.filter(p =>
+                String(p.id) !== currentId &&
+                (p.category || '').toLowerCase() === (currentProduct.category || '').toLowerCase()
+            );
+
+            // If not enough related, fill with random others
+            if (related.length < 6) {
+                const others = products.filter(p => String(p.id) !== currentId && !related.includes(p));
+                // Fisher-Yates shuffle for randomness
+                for (let i = others.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [others[i], others[j]] = [others[j], others[i]];
+                }
+                related = related.concat(others.slice(0, 6 - related.length));
+            }
+
+            // Limit to 6 items for better scroll
+            related = related.slice(0, 6);
+
+            if (related.length === 0) {
+                container.innerHTML = '<p style="width: 100%; text-align: center; color: var(--text-secondary);">No other products available.</p>';
+                return;
+            }
+
+            container.innerHTML = related.map(p => {
+                // Always use only clean image URL (never inject HTML — avoids OUT OF STOCK badge from DB)
+                const imgUrl = getCleanImageUrl(p.image);
+                const safeName = escapeHtml(p.name || '');
+                const imageHTML = imgUrl
+                    ? `<img src="${escapeHtml(imgUrl)}" alt="${safeName}" loading="lazy">`
+                    : '<i class="fa-solid fa-image" style="font-size: 2rem; opacity: 0.3;"></i>';
+
+                const price = Number(p.price || 0);
+                const originalPrice = p.original_price ? Number(p.original_price) : null;
+                const hasDiscount = originalPrice && originalPrice > price;
+
+                // Random rating for "Pro" look
+                const stars = Math.floor(Math.random() * 2) + 3; // 3 to 5 stars
+                const count = Math.floor(Math.random() * 500) + 50;
+
+                return `
+                <a href="product.html?id=${p.id}" class="amazon-card">
+                    <div class="amazon-card-img">
+                        ${imageHTML}
+                    </div>
+                    <div class="amazon-card-body">
+                        <div class="amazon-title">${escapeHtml(p.name)}</div>
+                        <div class="amazon-rating">
+                            ${Array(5).fill(0).map((_, i) => `<i class="fa-solid fa-star ${i < stars ? 'filled' : ''}"></i>`).join('')}
+                            <span style="color: #007185; margin-left: 4px;">(${count})</span>
+                        </div>
+                        <div class="amazon-price">
+                             <span class="amazon-price-current">₹${price.toLocaleString('en-IN')}</span>
+                             ${hasDiscount ? `<span class="amazon-price-old">₹${originalPrice.toLocaleString('en-IN')}</span>` : ''}
+                        </div>
+                        <div style="font-size: 0.75rem; color: #565959; margin-top: 4px;">
+                            <span style="color: #00a8e1; font-weight: 800; font-style: italic;">prime</span> FREE Delivery
+                        </div>
+                    </div>
+                </a>
+                `;
+            }).join('');
+        }
+
+    </script>
+</body>
+
+</html>

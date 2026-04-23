@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - RS Projects</title>
+    <meta name="description" content="Manage your RS Projects profile and access your account features.">
+    <meta property="og:title" content="My Profile - RS Projects">
+    <meta property="og:description" content="Manage your profile and account settings.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .profile-header {
+            background: white;
+            padding: 3rem 2rem;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(241, 245, 249, 0.8);
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(45deg, var(--primary) 0%, var(--secondary) 100%);
+            opacity: 0.08;
+            z-index: 0;
+        }
+
+        .profile-header::after {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background: var(--secondary);
+            opacity: 0.05;
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 6px solid white;
+            object-fit: cover;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+            background: #f8fafc;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-avatar-large:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-info {
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-info h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e293b;
+            letter-spacing: -1px;
+            line-height: 1.2;
+        }
+
+        .profile-info p {
+            color: #64748b;
+            margin: 8px 0 18px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .badge-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0fdf4;
+            color: #15803d;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1.5px solid #dcfce7;
+            box-shadow: 0 2px 10px rgba(21, 128, 61, 0.05);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            max-width: 360px;
+            justify-content: center;
+            margin-top: 5px;
+            z-index: 1;
+        }
+
+        .profile-actions .btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-edit {
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+        }
+
+        .btn-edit:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-logout {
+            background: #fff1f2;
+            color: #e11d48;
+            border: 1.5px solid #ffe4e6;
+        }
+
+        .btn-logout:hover {
+            background: #ffe4e6;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .dash-card {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 1px solid #f1f5f9;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .dash-card:active {
+            transform: scale(0.97);
+            background: #f8fafc;
+        }
+
+        .dash-icon {
+            width: 54px;
+            height: 54px;
+            background: #f1f5f9;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: var(--primary);
+            flex-shrink: 0;
+            transition: 0.3s;
+        }
+
+        .dash-card:hover .dash-icon {
+            background: var(--primary);
+            color: white;
+        }
+
+        .dash-content {
+            flex: 1;
+        }
+
+        .dash-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .dash-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .dash-arrow {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+
+        /* Edit Form Custom Style */
+        .edit-form-container {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 2rem;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .profile-header {
+                flex-direction: row;
+                text-align: left;
+                padding: 3rem;
+            }
+
+            .profile-actions {
+                margin-left: auto;
+                width: auto;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .dash-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 2rem;
+            }
+
+            .dash-arrow {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">RS<span>PROJECTS</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="orders.html">Orders</a></li>
+            <li><a href="about.html">About</a></li>
+        </ul>
+        <div class="nav-icons">
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="cart.html" class="cart-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="cart-count">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay (Backdrop) -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Mobile Sidebar -->
+    <div class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-header">
+            <a href="index.html" class="logo">RS<span>PROJECTS</span></a>
+            <button class="mobile-close-btn" onclick="toggleMobileMenu()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+
+        <div class="mobile-sidebar-content">
+            <!-- Dynamic Profile Card (handled by auth.js) -->
+            <div id="mobile-profile-section"></div>
+
+            <ul class="mobile-nav-links">
+                <li><a href="index.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-home"></i> Home</a></li>
+                <li><a href="shop.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-cart-shopping"></i> Shop</a>
+                </li>
+                <li><a href="orders.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-clipboard-list"></i>
+                        Orders</a></li>
+                <li><a href="about.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-circle-plus"></i> About</a>
+                </li>
+                <li><a href="contact.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-envelope"></i> Contact</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="mobile-sidebar-footer" id="mobile-logout-container" style="display: none;">
+            <button onclick="Auth.logout()" class="mobile-logout-btn">
+                <i class="fa-solid fa-power-off"></i> Log Out
+            </button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="container" style="max-width: 900px; margin: 0 auto;">
+
+            <!-- User Header -->
+            <div class="profile-header">
+                <img id="profile-avatar" src="" alt="Avatar" class="profile-avatar-large">
+                <div class="profile-info">
+                    <h1 id="profile-name">Loading...</h1>
+                    <p id="profile-email">...</p>
+                    <span class="badge-verified">
+                        <i class="fa-solid fa-circle-check"></i> Verified Member
+                    </span>
+                </div>
+                <div class="profile-actions">
+                    <button class="btn btn-edit" onclick="toggleEditForm()">
+                        <i class="fa-solid fa-pen-nib"></i> Edit Profile
+                    </button>
+                    <button class="btn btn-logout" onclick="Auth.logout()">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Edit Form -->
+            <div id="edit-form" class="edit-form-container">
+                <h3
+                    style="margin-bottom: 1.25rem; font-size: 1.1rem; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-user-gear" style="color: var(--primary);"></i> Update Account Details
+                </h3>
+                <form onsubmit="handleUpdateProfile(event)">
+                    <div class="form-group">
+                        <label
+                            style="display: block; margin-bottom: 0.5rem; font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px;">FULL
+                            NAME</label>
+                        <input type="text" id="edit-name" class="form-input" placeholder="Your Name"
+                            style="width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 12px; font-size: 0.95rem; background: white;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 2rem; text-align: center;">
+                        <label
+                            style="display: block; margin-bottom: 1rem; font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px; text-transform: uppercase;">Profile
+                            Image</label>
+
+                        <!-- Centered Preview Area -->
+                        <div
+                            style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 1.5rem;">
+                            <div style="position: relative; width: 100px; height: 100px;">
+                                <img id="avatar-preview" src="" alt="Preview"
+                                    style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                                <div
+                                    style="position: absolute; bottom: 0; right: 0; background: var(--primary); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                                    <i class="fa-solid fa-camera"></i>
+                                </div>
+                            </div>
+                            <span id="file-name-display"
+                                style="font-size: 0.8rem; color: #94a3b8; font-weight: 500;">Current photo</span>
+                        </div>
+
+                        <!-- Modern File Input -->
+                        <div style="position: relative; display: inline-block;">
+                            <input type="file" id="edit-avatar-file" accept="image/*" style="display: none;"
+                                onchange="previewImage(event)">
+                            <button type="button" class="btn"
+                                onclick="document.getElementById('edit-avatar-file').click()"
+                                style="background: #f1f5f9; color: #475569; border: 1.5px solid #e2e8f0; padding: 10px 24px; border-radius: 12px; font-weight: 700; display: flex; align-items: center; gap: 10px; transition: 0.2s;">
+                                <i class="fa-solid fa-upload"></i> Choose Photo
+                            </button>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button type="submit" class="btn btn-primary"
+                            style="flex: 2; padding: 14px; border-radius: 12px; font-weight: 700;">Update
+                            Profile</button>
+                        <button type="button" class="btn btn-edit" onclick="toggleEditForm()"
+                            style="flex: 1; padding: 14px; border-radius: 12px;">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Dashboard -->
+            <div class="dashboard-grid">
+                <a href="orders.html" class="dash-card">
+                    <div class="dash-icon" style="background: #eef2ff; color: #4f46e5;"><i
+                            class="fa-solid fa-box-open"></i></div>
+                    <div class="dash-content">
+                        <div class="dash-title">My Orders</div>
+                        <div class="dash-desc">Track and manage your recent orders</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right dash-arrow"></i>
+                </a>
+
+                <a href="shop.html" class="dash-card">
+                    <div class="dash-icon" style="background: #fff1f2; color: #e11d48;"><i
+                            class="fa-solid fa-heart"></i></div>
+                    <div class="dash-content">
+                        <div class="dash-title">Wishlist</div>
+                        <div class="dash-desc">Your favorite items saved for later</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right dash-arrow"></i>
+                </a>
+
+                <a href="contact.html" class="dash-card">
+                    <div class="dash-icon" style="background: #f0fdf4; color: #16a34a;"><i
+                            class="fa-solid fa-headset"></i></div>
+                    <div class="dash-content">
+                        <div class="dash-title">Support</div>
+                        <div class="dash-desc">Get help with your orders or account</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right dash-arrow"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="cart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('mobileSidebar');
+            const overlay = document.getElementById('mobileMenuOverlay');
+
+            if (sidebar && overlay) {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+                document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
+            }
+        }
+
+        // Protect Page
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Wait a sec for Auth.init to run, or check manually
+            if (!supabase) return;
+
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = session.user;
+            const meta = user.user_metadata || {};
+
+            // Populate UI
+            document.getElementById('profile-name').textContent = meta.full_name || 'User';
+            document.getElementById('profile-email').textContent = user.email;
+
+            const avatar = meta.avatar_url || `https://ui-avatars.com/api/?name=${meta.full_name || 'User'}&background=random`;
+            document.getElementById('profile-avatar').src = avatar;
+
+            // Pre-fill edit form
+            document.getElementById('edit-name').value = meta.full_name || '';
+            document.getElementById('avatar-preview').src = avatar;
+        });
+
+        function toggleEditForm() {
+            const form = document.getElementById('edit-form');
+            const isHidden = window.getComputedStyle(form).display === 'none';
+            form.style.display = isHidden ? 'block' : 'none';
+
+            if (form.style.display === 'block') {
+                document.getElementById('edit-name').value = document.getElementById('profile-name').textContent;
+                document.getElementById('avatar-preview').src = document.getElementById('profile-avatar').src;
+                document.getElementById('file-name-display').textContent = 'Current photo';
+                document.getElementById('file-name-display').style.color = '#94a3b8';
+            }
+        }
+
+        // Image Preview Handler
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('avatar-preview');
+            const nameDisplay = document.getElementById('file-name-display');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    nameDisplay.textContent = file.name;
+                    nameDisplay.style.color = 'var(--primary)';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function handleUpdateProfile(e) {
+            e.preventDefault();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+
+            try {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating...';
+
+                const name = document.getElementById('edit-name').value;
+                const avatarFile = document.getElementById('edit-avatar-file').files[0];
+
+                let finalAvatarUrl = document.getElementById('profile-avatar').src;
+
+                // If a file is selected, upload it first
+                if (avatarFile) {
+                    const uploadedUrl = await Auth.uploadAvatar(avatarFile);
+                    if (uploadedUrl) {
+                        finalAvatarUrl = uploadedUrl;
+                    } else {
+                        // Auth.uploadAvatar already shows a toast, but we throw to stop the flow
+                        throw new Error("Image upload failed. Please check if your 'avatars' storage bucket is created and set to PUBLIC.");
+                    }
+                }
+
+                const success = await Auth.updateProfile(name, finalAvatarUrl);
+                if (success) {
+                    toggleEditForm();
+                    // Update local UI immediately
+                    document.getElementById('profile-name').textContent = name;
+                    if (finalAvatarUrl) {
+                        document.getElementById('profile-avatar').src = finalAvatarUrl;
+                        // Clear the file input and preview
+                        document.getElementById('edit-avatar-file').value = '';
+                    }
+                }
+            } catch (error) {
+                console.error("Update failed:", error);
+                Auth.showToast(error.message, "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+    </script>
+    <footer>
+
+        <div class="footer-bottom">
+            <div class="footer-bottom-content">
+                <p>&copy; 2024. All rights reserved. | <span class="designer">Designed by sunny
+                        mishra</span> | <a href="admin.html"
+                        style="color: inherit; text-decoration: none; opacity: 0.5; font-size: 0.8rem;">Admin
+                        Control</a></p>
+                <div class="payment-methods">
+                    <span class="cod-badge-large"><i class="fa-solid fa-truck-fast"></i> Cash on Delivery
+                        Available</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

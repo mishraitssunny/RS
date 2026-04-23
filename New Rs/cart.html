@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - RS Projects</title>
+    <meta name="description" content="Review items in your cart, update quantities and proceed to checkout.">
+    <meta property="og:title" content="Your Cart - RS Projects">
+    <meta property="og:description" content="Review your cart and proceed to checkout.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .cart-page {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .cart-table th {
+            text-align: left;
+            padding: 1.25rem;
+            background: var(--gradient);
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cart-table td {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .cart-product {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .cart-product-img {
+            width: 60px;
+            height: 60px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border-light);
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn {
+            color: #ef4444;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+        }
+
+        .cart-summary {
+            margin-top: 2rem;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: right;
+        }
+
+        .total-row {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-cart-msg {
+            text-align: center;
+            padding: 4rem 1rem;
+        }
+
+        /* Mobile cart: stack rows into cards */
+        @media (max-width: 768px) {
+
+            .cart-table,
+            .cart-table thead,
+            .cart-table tbody,
+            .cart-table tr,
+            .cart-table th,
+            .cart-table td {
+                display: block;
+                width: 100%;
+            }
+
+            .cart-table thead {
+                display: none;
+            }
+
+            .cart-table {
+                background: transparent;
+                box-shadow: none;
+            }
+
+            .cart-table tr {
+                background: white;
+                border-radius: 12px;
+                box-shadow: var(--shadow);
+                border: 1px solid var(--border-light);
+                margin-bottom: 1rem;
+                overflow: hidden;
+            }
+
+            .cart-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 1rem;
+                padding: 1rem;
+                border-bottom: 1px solid var(--border-light);
+            }
+
+            .cart-table td:last-child {
+                border-bottom: none;
+            }
+
+            .cart-table td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                color: var(--text-secondary);
+                font-size: 0.85rem;
+                max-width: 40%;
+                flex: 0 0 auto;
+            }
+
+            .cart-product {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+
+            .cart-product-img {
+                width: 56px;
+                height: 56px;
+            }
+
+            .cart-summary {
+                text-align: left;
+            }
+
+            .cart-summary .btn {
+                width: 100%;
+                margin: 0.5rem 0 0 0 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">RS<span>PROJECTS</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="orders.html">Orders</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-icons">
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="cart.html" class="cart-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="cart-count">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay (Backdrop) -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Mobile Sidebar -->
+    <div class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-header">
+            <a href="index.html" class="logo">RS<span>PROJECTS</span></a>
+            <button class="mobile-close-btn" onclick="toggleMobileMenu()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="mobile-sidebar-content">
+            <!-- Dynamic Profile Card (handled by auth.js) -->
+            <div id="mobile-profile-section"></div>
+
+            <ul class="mobile-nav-links">
+                <li><a href="index.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-home"></i> Home</a></li>
+                <li><a href="shop.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-cart-shopping"></i> Shop</a>
+                </li>
+                <li><a href="orders.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-clipboard-list"></i>
+                        Orders</a></li>
+                <li><a href="about.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-circle-plus"></i> About</a>
+                </li>
+                <li><a href="contact.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-envelope"></i> Contact</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="mobile-sidebar-footer" id="mobile-logout-container" style="display: none;">
+            <button onclick="Auth.logout()" class="mobile-logout-btn">
+                <i class="fa-solid fa-power-off"></i> Log Out
+            </button>
+        </div>
+    </div>
+
+    <div class="section cart-page">
+        <h2 class="section-title">Your Shopping Cart</h2>
+        <div id="cart-container">
+            <!-- Cart items will be loaded here -->
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="cart.js"></script>
+    <script>
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('mobileSidebar');
+            const overlay = document.getElementById('mobileMenuOverlay');
+
+            if (sidebar && overlay) {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+                document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
+            }
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-container');
+            // 'cart' is a global variable from cart.js
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart-msg">
+                        <i class="fa-solid fa-cart-arrow-down" style="font-size: 4rem; color: var(--text-secondary); margin-bottom: 1.5rem;"></i>
+                        <h3>Your cart is empty</h3>
+                        <p style="margin-bottom: 2rem; color: var(--text-secondary);">Looks like you haven't added anything to your cart yet.</p>
+                        <a href="shop.html" class="btn btn-primary">Start Shopping</a>
+                    </div>
+                `;
+                updateCartIcon();
+                return;
+            }
+
+            let cartHtml = `
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            cart.forEach(item => {
+                // Handle image - show proper img tag
+                let imageHTML = '<div style="width: 100%; height: 100%; background: #f1f5f9; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-image" style="font-size: 1.5rem; color: #cbd5e1;"></i></div>';
+
+                if (item.image && item.image.trim()) {
+                    if (!item.image.includes('<img')) {
+                        imageHTML = `<img src="${item.image}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">`;
+                    } else {
+                        imageHTML = item.image;
+                    }
+                }
+
+                cartHtml += `
+                    <tr>
+                        <td data-label="Product">
+                            <div class="cart-product">
+                                <div class="cart-product-img">${imageHTML}</div>
+                                <div>
+                                    <div style="font-weight: 600; color: var(--primary);">${item.name}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Price">₹${item.price}</td>
+                        <td data-label="Quantity">
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="decreaseQty('${item.id}')">-</button>
+                                <span>${item.quantity}</span>
+                                <button class="qty-btn" onclick="increaseQty('${item.id}')">+</button>
+                            </div>
+                        </td>
+                        <td data-label="Subtotal" style="font-weight: 600;">₹${item.price * item.quantity}</td>
+                        <td data-label="Remove">
+                            <button class="remove-btn" onclick="removeFromCart('${item.id}')">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            cartHtml += `
+                    </tbody>
+                </table>
+                <div class="cart-summary">
+                    <div class="total-row">Total: ₹${calculateTotal()}</div>
+                    <a href="shop.html" class="btn btn-outline" style="margin-right: 1rem;">Continue Shopping</a>
+                    <a href="checkout.html" class="btn btn-primary">Proceed to Checkout</a>
+                </div>
+            `;
+
+            container.innerHTML = cartHtml;
+            updateCartIcon();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('cart-container');
+            // Show a subtle loading state initially (optional)
+            container.innerHTML = '<div style="text-align:center; padding: 4rem; color: var(--text-secondary);"><i class="fas fa-circle-notch fa-spin" style="font-size: 2rem; margin-bottom: 1rem;"></i><p>Loading your cart...</p></div>';
+
+            // Wait for cart to be loaded with user context
+            document.addEventListener('cartLoaded', updateCartUI);
+
+            // Fallback: If cart is already loaded or no auth change happens
+            setTimeout(() => {
+                if (container.innerText.includes('Loading your cart')) {
+                    updateCartUI();
+                }
+            }, 1000);
+        });
+    </script>
+    <footer>
+
+        <div class="footer-bottom">
+            <div class="footer-bottom-content">
+                <p>&copy; 2024. All rights reserved. | <span class="designer">Designed by sunny
+                        mishra</span> | <a href="admin.html"
+                        style="color: inherit; text-decoration: none; opacity: 0.5; font-size: 0.8rem;">Admin
+                        Control</a></p>
+                <div class="payment-methods">
+                    <span class="cod-badge-large"><i class="fa-solid fa-truck-fast"></i> Cash on Delivery
+                        Available</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

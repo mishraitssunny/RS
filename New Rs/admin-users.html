@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Management - RS Projects Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 5%;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+            /* Ensure it doesn't get too small */
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 1px solid #e2e8f0;
+            border-radius: 50px;
+            /* Pillow shape for modern look */
+            font-size: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            /* Subtle lift */
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Responsive Table/Card System */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .users-table th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .users-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Mobile Card View */
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1.5rem;
+            }
+
+            .search-box input {
+                border-radius: 12px;
+                /* Less rounded on mobile for stack */
+            }
+
+            .users-table thead {
+                display: none;
+            }
+
+            .users-table,
+            .users-table tbody,
+            .users-table tr,
+            .users-table td {
+                display: block;
+                width: 100%;
+            }
+
+            .users-table tr {
+                margin-bottom: 1rem;
+                background: white;
+                border: 1px solid var(--border-light);
+                border-radius: 16px;
+                /* Enhanced card rounding */
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+                overflow: hidden;
+                padding: 1.25rem;
+                /* More breathing room inside card */
+            }
+
+            .users-table td {
+                padding: 0;
+                /* Reset default padding */
+                border: none;
+                margin-bottom: 0.8rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .users-table td:last-child {
+                margin-bottom: 0;
+            }
+
+            /* Custom Mobile Layout Override */
+            /* Hide Default Labels for cleaner look */
+            .users-table td::before {
+                display: none;
+            }
+
+            /* Profile Section (Row 1) */
+            .user-info-cell {
+                flex-direction: row !important;
+                /* Keep avatar and name horizontal */
+                align-items: center !important;
+                margin-bottom: 1rem !important;
+                border-bottom: 1px solid #f1f5f9;
+                padding-bottom: 1rem !important;
+            }
+
+            /* Email Stacked under name or separate? Let's hide specific email cell and show it inside user-info-cell via JS render? */
+            /* Actually, let's keep the cells but style them to look like a grid */
+
+            /* Status Badge floating top right? or inline? */
+            .mobile-status {
+                display: block !important;
+            }
+
+            .desktop-only-cell,
+            .status-cell,
+            .users-table thead {
+                display: none !important;
+            }
+
+            /* Dates Grid */
+            .dates-cell {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+                background: #f8fafc;
+                border-radius: 8px;
+                padding: 0.75rem 1rem !important;
+                margin-top: 0.5rem;
+            }
+
+            .date-group {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .date-label {
+                font-size: 0.7rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                color: #94a3b8;
+                font-weight: 700;
+            }
+
+            .date-value {
+                font-size: 0.9rem;
+                color: var(--text-primary);
+                font-weight: 500;
+            }
+                    
+            /* Danger Button Style */
+            .btn-danger {
+                background: #ef4444;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+                    
+            .btn-danger:hover {
+                background: #dc2626;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+            }
+                    
+            .btn-danger:active {
+                transform: translateY(0);
+            }
+                    
+            /* Confirmation Modal */
+            .modal {
+                display: none;
+                position: fixed;
+                z-index: 1000;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0,0,0,0.5);
+            }
+                    
+            .modal-content {
+                background-color: white;
+                margin: 15% auto;
+                padding: 2rem;
+                border-radius: 12px;
+                width: 90%;
+                max-width: 500px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+                animation: modalFadeIn 0.3s ease;
+            }
+                    
+            @keyframes modalFadeIn {
+                from {opacity: 0; transform: translateY(-20px);}
+                to {opacity: 1; transform: translateY(0);}
+            }
+                    
+            .modal-header {
+                margin-bottom: 1.5rem;
+            }
+                    
+            .modal-header h2 {
+                margin: 0;
+                color: #1e293b;
+                font-size: 1.5rem;
+            }
+                    
+            .modal-body {
+                margin-bottom: 2rem;
+                color: #64748b;
+                line-height: 1.6;
+            }
+                    
+            .modal-footer {
+                display: flex;
+                gap: 1rem;
+                justify-content: flex-end;
+            }
+                    
+            .btn-cancel {
+                background: #f1f5f9;
+                color: #64748b;
+                border: 1px solid #e2e8f0;
+                padding: 0.75rem 1.5rem;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+                    
+            .btn-cancel:hover {
+                background: #e2e8f0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Auth Check Overlay -->
+    <div id="loading-overlay"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 9999; display: flex; justify-content: center; align-items: center;">
+        <div style="text-align: center;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary);"></i>
+            <p style="margin-top: 10px; color: var(--text-secondary);">Verifying Access...</p>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <a href="admin.html" class="logo"><i class="fa-solid fa-arrow-left"
+                style="font-size: 0.9rem; margin-right: 5px;"></i> Back to Dashboard</a>
+        <ul class="nav-links">
+            <li><a href="index.html">View Site</a></li>
+            <li><a href="#" onclick="handleLogout()" style="color: #ef4444;"><i
+                        class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="admin-container">
+        <div class="page-header">
+            <div>
+                <h1 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 5px;">User Management</h1>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">View and manage registered customers</p>
+            </div>
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="user-search" placeholder="Search by name or email..." oninput="filterUsers()">
+            </div>
+            <button class="btn btn-outline" onclick="fetchUsers()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+
+        <div id="users-container">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>User Profile</th>
+                        <th>Contact Info</th>
+                        <th>Joined Date</th>
+                        <th>Last Active</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="users-body">
+                    <!-- Users injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; margin-right: 10px;"></i>Confirm Deletion</h2>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete user <strong id="deleteUserName"></strong>?</p>
+                <p style="color: #dc2626; font-size: 0.9rem; margin-top: 10px;">
+                    <i class="fa-solid fa-circle-info"></i> This action cannot be undone. All user data will be permanently removed.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn-danger" onclick="confirmDeleteUser()" id="confirmDeleteBtn">
+                    <i class="fa-solid fa-trash"></i> Delete User
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script>
+        const ADMIN_EMAIL = 'sunny@gmail.com';
+        let allUsers = [];
+        let currentUserToDelete = null;
+
+        // Auth & Init
+        async function init() {
+            if (!supabase) {
+                alert("Supabase not configured!");
+                return;
+            }
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+                window.location.href = 'admin.html'; // Redirect to login if not auth
+                return;
+            }
+            document.getElementById('loading-overlay').style.display = 'none';
+            fetchUsers();
+        }
+
+        async function fetchUsers() {
+            const tbody = document.getElementById('users-body');
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 3rem;"><i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; color: var(--primary);"></i><br><br>Loading users...</td></tr>';
+
+            try {
+                // Get all users from auth
+                const { data: users, error: authError } = await supabase.rpc('get_users_details');
+                
+                if (authError) throw authError;
+
+                if (!users || users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 3rem;">No users found.</td></tr>';
+                    allUsers = [];
+                    return;
+                }
+
+                // Get deleted users to filter them out
+                const { data: deletedUsers, error: deletedError } = await supabase
+                    .from('deleted_users')
+                    .select('user_id');
+                
+                let filteredUsers = users;
+                
+                if (!deletedError && deletedUsers) {
+                    const deletedIds = deletedUsers.map(du => du.user_id);
+                    filteredUsers = users.filter(user => !deletedIds.includes(user.id));
+                }
+
+                allUsers = filteredUsers;
+                renderUsers(filteredUsers);
+
+            } catch (err) {
+                console.error('Error fetching users:', err);
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 2rem; color: #ef4444;">Error loading users: ${err.message}</td></tr>`;
+            }
+        }
+
+        function renderUsers(users) {
+            const tbody = document.getElementById('users-body');
+
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 3rem;">No active users found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(u => {
+                const meta = u.raw_user_meta_data || {};
+                const name = meta.full_name || 'User';
+                const avatar = meta.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&bold=true`;
+                const date = new Date(u.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                const lastActive = u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Never';
+                const timeAgo = u.last_sign_in_at ? timeSince(new Date(u.last_sign_in_at)) + ' ago' : '';
+
+                return `
+                    <tr>
+                        <!-- Mobile: This cell acts as the Header of the card -->
+                        <td data-label="User Profile" class="user-info-cell">
+                            <div style="display: flex; align-items: center; gap: 15px; width: 100%;">
+                                <img src="${avatar}" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; flex-shrink: 0;">
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="font-weight: 700; font-size: 1.05rem; color: var(--text-primary); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${name}</div>
+                                    <div style="font-size: 0.85rem; color: #64748b; font-family: sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${u.email}</div>
+                                </div>
+                                <!-- Status Badge (Mobile: Integrated in header) -->
+                                <div class="mobile-status" style="display: none; padding: 4px 10px; background: #dcfce7; color: #166534; border-radius: 20px; font-size: 0.7rem; font-weight: 700;">
+                                    Active
+                                </div>
+                            </div>
+                        </td>
+                        
+                        <!-- Desktop: Email Column (Hidden on Mobile via CSS) -->
+                        <td data-label="Email" class="desktop-only-cell">
+                            <span style="color: var(--text-secondary); background: #f1f5f9; padding: 4px 8px; border-radius: 4px; font-size: 0.9rem;">${u.email}</span>
+                        </td>
+
+                        <!-- Dates Grid for Mobile -->
+                        <td class="dates-cell" data-label="Activity">
+                            <div class="date-group">
+                                <span class="date-label">Joined</span>
+                                <span class="date-value"><i class="fa-regular fa-calendar" style="margin-right: 4px; opacity: 0.5;"></i> ${date}</span>
+                            </div>
+                            <div class="date-group">
+                                <span class="date-label">Last Active</span>
+                                <span class="date-value">${lastActive} <small style="color: #94a3b8;">(${timeAgo})</small></span>
+                            </div>
+                        </td>
+
+                        <!-- Desktop: Status (Hidden on Mobile if integrated, otherwise shown at bottom) -->
+                        <td data-label="Status" class="status-cell">
+                             <span style="background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                                <div style="width: 6px; height: 6px; background: #166534; border-radius: 50%;"></div> Active
+                            </span>
+                        </td>
+                        
+                        <!-- Actions Column -->
+                        <td data-label="Actions">
+                            <button class="btn btn-danger" onclick="deleteUser('${u.id}', '${name}')" style="padding: 6px 12px; font-size: 0.85rem;">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterUsers() {
+            const query = document.getElementById('user-search').value.toLowerCase();
+            const filtered = allUsers.filter(u => {
+                const name = (u.raw_user_meta_data?.full_name || '').toLowerCase();
+                const email = (u.email || '').toLowerCase();
+                return name.includes(query) || email.includes(query);
+            });
+            renderUsers(filtered);
+        }
+
+        async function handleLogout() {
+            await supabase.auth.signOut();
+            window.location.href = 'admin.html';
+        }
+
+        // Helper: Time Since
+        function timeSince(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " years";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " months";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hours";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " minutes";
+            return Math.floor(seconds) + " seconds";
+        }
+        
+        // Delete User Functions
+        function deleteUser(userId, userName) {
+            currentUserToDelete = { id: userId, name: userName };
+            document.getElementById('deleteUserName').textContent = userName;
+            document.getElementById('deleteModal').style.display = 'block';
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+        
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            currentUserToDelete = null;
+        }
+        
+        async function confirmDeleteUser() {
+            if (!currentUserToDelete) return;
+            
+            // Store user info before processing
+            const userName = currentUserToDelete.name;
+            const userId = currentUserToDelete.id;
+            
+            const deleteBtn = document.getElementById('confirmDeleteBtn');
+            const originalText = deleteBtn.innerHTML;
+            
+            // Show loading state
+            deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...';
+            deleteBtn.disabled = true;
+            
+            try {
+                // Permanent deletion using admin API
+                const { error: authError } = await supabase.auth.admin.deleteUser(userId);
+                
+                if (authError) {
+                    if (authError.message.includes('Bearer token')) {
+                        throw new Error('Service role key required. Please update SUPABASE_KEY in supabase-config.js with your service role key from Supabase dashboard.');
+                    }
+                    throw new Error(authError.message);
+                }
+                
+                // Also remove from any custom tables
+                try {
+                    await supabase.from('profiles').delete().eq('id', userId);
+                } catch (profileError) {
+                    console.log('Profile cleanup not needed or failed:', profileError.message);
+                }
+                
+                // Refresh the user list
+                await fetchUsers();
+                
+                // Close modal and show success
+                closeDeleteModal();
+                alert(`✅ User "${userName}" has been permanently deleted from Supabase!`);
+                
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                alert(`❌ Error: ${error.message}`);
+            } finally {
+                // Restore button state
+                deleteBtn.innerHTML = originalText;
+                deleteBtn.disabled = false;
+            }
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('deleteModal');
+            if (event.target == modal) {
+                closeDeleteModal();
+            }
+        }
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeDeleteModal();
+            }
+        });
+
+        init();
+    </script>
+</body>
+
+</html>

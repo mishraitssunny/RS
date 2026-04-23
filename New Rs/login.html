@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - RS Projects</title>
+    <meta name="description" content="Sign in or create an account on RS Projects to manage your cart and orders.">
+    <meta property="og:title" content="Login - RS Projects">
+    <meta property="og:description" content="Sign in or create an account on RS Projects.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Specific Page Styles */
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 420px;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .auth-header {
+            background: var(--primary);
+            padding: 2rem 2rem 3rem;
+            text-align: center;
+            color: white;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+
+        .auth-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            display: block;
+            color: white;
+            text-decoration: none;
+        }
+
+        .auth-logo span {
+            color: var(--secondary-light);
+        }
+
+        .auth-body {
+            padding: 0 2rem 2rem;
+            margin-top: -2rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 5px;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert.error {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert.success {
+            background-color: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .alert.info {
+            background-color: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .form-input-wrapper {
+            position: relative;
+        }
+
+        .form-input-wrapper {
+            position: relative !important;
+            width: 100% !important;
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        .form-input-wrapper i {
+            position: absolute;
+            left: 18px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            color: var(--text-muted);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .password-toggle {
+            position: absolute !important;
+            right: 12px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s;
+            background: #fff; /* Added background to make it visible if overlapping */
+            border: none;
+            font-size: 1.1rem;
+            padding: 5px;
+            z-index: 30 !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+            background: #f1f5f9;
+        }
+
+        .form-group .form-input {
+            width: 100% !important;
+            max-width: 100% !important;
+            display: block !important;
+            padding: 14px 15px 14px 52px !important;
+            border: 2px solid var(--border-light) !important;
+            border-radius: 12px !important;
+            font-size: 1rem !important;
+            transition: all 0.3s !important;
+            background-color: #f8fafc !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+        }
+
+        .form-group .form-input.with-toggle {
+            padding-right: 52px !important;
+        }
+
+        .form-input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+            outline: none;
+        }
+
+        .form-input.error {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+
+        .form-input.error:focus {
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            display: none;
+            animation: shake 0.3s ease;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            color: #10b981;
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--secondary);
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            color: var(--text-secondary);
+            user-select: none;
+        }
+
+        .btn-auth {
+            width: 100%;
+            padding: 12px;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-auth:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-auth:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-auth.loading {
+            position: relative;
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .social-login {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-light);
+        }
+
+        .divider span {
+            padding: 0 10px;
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 10px;
+            background: white;
+            border: 2px solid var(--border-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .google-btn:hover {
+            border-color: var(--border-medium);
+            background: var(--bg-secondary);
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: right;
+            font-size: 0.85rem;
+            color: var(--secondary);
+            text-decoration: none;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* Forgot Password Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 15% auto;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            animation: modalSlideIn 0.3s ease;
+            position: relative;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .modal-header {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .modal-header p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .modal-input-wrapper {
+            position: relative;
+        }
+        
+        .modal-input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border: 2px solid var(--border-light);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: var(--bg-secondary);
+        }
+        
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+            background: white;
+        }
+        
+        .modal-footer {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+        
+        .btn-modal-cancel {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-modal-cancel:hover {
+            background: var(--border-light);
+        }
+        
+        .btn-modal-submit {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-modal-submit:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+        
+        .btn-modal-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .modal-close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+        
+        .modal-close:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+        
+        .modal-success {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .modal-success i {
+            font-size: 3rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+        
+        .modal-success h3 {
+            margin: 0 0 1rem 0;
+            color: var(--text-primary);
+        }
+        
+        .modal-success p {
+            margin: 0;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .back-home {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .back-home a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-home a:hover {
+            color: var(--primary);
+        }
+
+        /* Animation Classes */
+        .form-view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .form-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============ MOBILE RESPONSIVE DESIGN (Phone: max-width 768px) ============ */
+        @media (max-width: 768px) {
+            /* Body and overall layout */
+            body {
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                min-height: 100vh;
+                background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+                padding-top: 1rem;
+            }
+
+            /* Auth wrapper - full width with small margins */
+            .auth-wrapper {
+                width: 100%;
+                max-width: 100%;
+                padding: 1rem;
+                margin: 0 auto;
+            }
+
+            /* Auth card - slightly reduced shadows for mobile */
+            .auth-card {
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+                overflow: hidden;
+                position: relative;
+            }
+
+            /* Header - more compact on mobile */
+            .auth-header {
+                background: var(--primary);
+                padding: 1.5rem 1rem 2rem;
+                text-align: center;
+                color: white;
+                clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+            }
+
+            /* Logo - smaller on mobile */
+            .auth-logo {
+                font-size: 1.2rem;
+                font-weight: 800;
+                margin-bottom: 0.3rem;
+                display: block;
+                color: white;
+                text-decoration: none;
+            }
+
+            /* Logo subtitle text */
+            .auth-header p {
+                font-size: 0.75rem !important;
+                opacity: 0.85 !important;
+                margin: 0.3rem 0 0 0;
+            }
+
+            /* Body - reduced padding */
+            .auth-body {
+                padding: 0 1rem 1.5rem;
+                margin-top: -1.5rem;
+            }
+
+            /* Tabs - better spacing for touch */
+            .auth-tabs {
+                display: flex;
+                background: white;
+                border-radius: 10px;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+                padding: 4px;
+                margin-bottom: 1.5rem;
+                position: relative;
+                z-index: 10;
+            }
+
+            /* Tab buttons - larger touch targets */
+            .tab-btn {
+                flex: 1;
+                padding: 12px 8px;
+                border: none;
+                background: none;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+                border-radius: 8px;
+                transition: all 0.3s ease;
+            }
+
+            .tab-btn.active {
+                background: var(--primary);
+                color: white;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+
+            /* Form groups - better spacing */
+            .form-group {
+                margin-bottom: 1rem;
+            }
+
+            /* Form labels - more readable */
+            .form-label {
+                display: block;
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--text-primary);
+                margin-bottom: 0.4rem;
+            }
+
+            /* Alert messages - adjusted for mobile */
+            .alert {
+                padding: 12px 12px;
+                border-radius: 8px;
+                margin-bottom: 1rem;
+                font-size: 0.85rem;
+                display: none;
+                animation: slideDown 0.3s ease;
+                word-break: break-word;
+            }
+
+            /* Form input wrapper - better icon positioning */
+            .form-input-wrapper {
+                position: relative;
+            }
+
+            .form-input-wrapper i {
+                position: absolute;
+                left: 15px !important;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-muted);
+                pointer-events: none;
+                font-size: 1rem;
+                z-index: 10;
+            }
+
+            /* Password toggle - better touch area */
+            .password-toggle {
+                position: absolute !important;
+                right: 10px !important;
+                top: 50% !important;
+                transform: translateY(-50%) !important;
+                cursor: pointer;
+                color: var(--text-secondary);
+                transition: color 0.3s;
+                background: #fff;
+                border: none;
+                font-size: 1rem;
+                padding: 8px;
+                width: 40px;
+                height: 40px;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                z-index: 30 !important;
+            }
+
+            .password-toggle:active {
+                background-color: rgba(139, 92, 246, 0.1);
+                color: var(--primary);
+            }
+
+            /* Form inputs - larger for touch */
+            .form-group .form-input {
+                width: 100% !important;
+                display: block !important;
+                padding: 14px 15px 14px 48px !important;
+                border: 2px solid var(--border-light) !important;
+                border-radius: 10px !important;
+                font-size: 16px !important; /* Prevents zoom on iOS */
+                transition: all 0.3s !important;
+                background-color: white !important;
+                box-sizing: border-box !important;
+                margin: 0 !important;
+            }
+
+            .form-group .form-input.with-toggle {
+                padding-right: 48px !important;
+            }
+
+            .form-input:focus {
+                border-color: var(--secondary);
+                box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+                outline: none;
+                background-color: white;
+            }
+
+            .form-input.error {
+                border-color: #ef4444;
+                background-color: #fef2f2;
+            }
+
+            /* Error messages */
+            .error-message {
+                color: #ef4444;
+                font-size: 0.75rem;
+                margin-top: 0.25rem;
+                display: none;
+                animation: shake 0.3s ease;
+                word-break: break-word;
+            }
+
+            .error-message.show {
+                display: block;
+            }
+
+            /* Checkbox group - better spacing for mobile */
+            .checkbox-group {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin: 0.8rem 0;
+                font-size: 0.85rem;
+            }
+
+            .checkbox-group input[type="checkbox"] {
+                width: 20px;
+                height: 20px;
+                cursor: pointer;
+                accent-color: var(--secondary);
+            }
+
+            .checkbox-group label {
+                cursor: pointer;
+                color: var(--text-secondary);
+                user-select: none;
+            }
+
+            /* Auth buttons - larger touch target */
+            .btn-auth {
+                width: 100%;
+                padding: 14px;
+                background: var(--gradient);
+                color: white;
+                border: none;
+                border-radius: 10px;
+                font-weight: 700;
+                font-size: 1rem;
+                cursor: pointer;
+                transition: all 0.3s;
+                margin-top: 1rem;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .btn-auth:active:not(:disabled) {
+                transform: scale(0.98);
+                box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+            }
+
+            .btn-auth:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            /* Forgot password link - better touch area */
+            .forgot-link {
+                display: block;
+                text-align: right;
+                font-size: 0.8rem;
+                color: var(--secondary);
+                text-decoration: none;
+                margin-top: 0.4rem;
+                font-weight: 500;
+                padding: 4px 0;
+            }
+            
+            /* Modal responsive adjustments */
+            .modal-content {
+                margin: 10% auto;
+                padding: 1.5rem;
+                width: 95%;
+                max-width: 90vw;
+            }
+            
+            .modal-header h2 {
+                font-size: 1.3rem;
+            }
+            
+            .modal-header p {
+                font-size: 0.85rem;
+            }
+            
+            .modal-input {
+                padding: 12px 14px 12px 42px;
+                font-size: 0.95rem;
+            }
+            
+            .modal-footer {
+                flex-direction: column;
+            }
+            
+            .btn-modal-cancel, .btn-modal-submit {
+                width: 100%;
+                padding: 14px;
+            }
+
+            /* Social login section */
+            .social-login {
+                margin-top: 1rem;
+                text-align: center;
+            }
+
+            /* Divider - adjusted for mobile */
+            .divider {
+                display: flex;
+                align-items: center;
+                margin: 1rem 0;
+                color: var(--text-muted);
+                font-size: 0.75rem;
+            }
+
+            /* Google button - better for mobile */
+            .google-btn {
+                width: 100%;
+                padding: 13px;
+                background: white;
+                border: 2px solid var(--border-light);
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                font-weight: 600;
+                font-size: 0.9rem;
+                color: var(--text-primary);
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+            .google-btn:active {
+                background: var(--bg-secondary);
+                transform: scale(0.98);
+            }
+
+            /* Back home link */
+            .back-home {
+                text-align: center;
+                margin-top: 1rem;
+                padding: 0 1rem;
+            }
+
+            .back-home a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                font-size: 0.8rem;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 6px 8px;
+                border-radius: 6px;
+            }
+
+            .back-home a:active {
+                background-color: rgba(0, 0, 0, 0.05);
+            }
+
+            /* Spinner - adjusted for mobile */
+            .spinner {
+                display: inline-block;
+                width: 14px;
+                height: 14px;
+                border: 2px solid rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                border-top-color: white;
+                animation: spin 0.8s linear infinite;
+                margin-right: 6px;
+            }
+
+            /* Input icons */
+            .form-input-wrapper i {
+                font-size: 0.95rem;
+            }
+        }
+
+        /* ============ EXTRA SMALL PHONES (max-width 480px) ============ */
+        @media (max-width: 480px) {
+            .auth-wrapper {
+                padding: 0.75rem;
+            }
+
+            .auth-header {
+                padding: 1.25rem 0.75rem 1.75rem;
+            }
+
+            .auth-logo {
+                font-size: 1rem;
+            }
+
+            .auth-body {
+                padding: 0 0.75rem 1.25rem;
+                margin-top: -1.25rem;
+            }
+
+            .form-label {
+                font-size: 0.8rem;
+                margin-bottom: 0.3rem;
+            }
+
+            .tab-btn {
+                font-size: 0.8rem;
+                padding: 10px 6px;
+            }
+
+            .form-group .form-input {
+                padding: 13px 10px 13px 48px !important;
+                font-size: 16px !important;
+                border-radius: 8px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+                display: block !important;
+            }
+
+            .form-input-wrapper i {
+                left: 15px !important;
+                font-size: 0.9rem;
+                z-index: 10;
+            }
+
+            .password-toggle {
+                right: 8px !important;
+                width: 38px;
+                height: 38px;
+                z-index: 30 !important;
+                background: #fff;
+                border-radius: 50%;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .btn-auth {
+                padding: 13px;
+                font-size: 0.95rem;
+                margin-top: 0.75rem;
+            }
+
+            .google-btn {
+                padding: 12px;
+                font-size: 0.85rem;
+                gap: 8px;
+            }
+
+            .back-home a {
+                font-size: 0.75rem;
+                padding: 5px 6px;
+            }
+
+            .checkbox-group {
+                font-size: 0.8rem;
+                gap: 8px;
+                margin: 0.7rem 0;
+            }
+        }
+
+        /* ============ LANDSCAPE MODE (Small height adjustments) ============ */
+        @media (max-height: 700px) and (max-width: 768px) {
+            body {
+                padding-top: 0.5rem;
+                padding-bottom: 0.5rem;
+            }
+
+            .auth-header {
+                padding: 1rem 1rem 1.5rem;
+            }
+
+            .auth-body {
+                padding: 0 1rem 1rem;
+                margin-top: -1.25rem;
+            }
+
+            .form-group {
+                margin-bottom: 0.8rem;
+            }
+
+            .back-home {
+                margin-top: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a href="index.html" class="auth-logo">RS<span>PROJECTS</span></a>
+                <p id="auth-tagline" style="opacity: 0.9; font-size: 0.9rem;">Welcome back to the future of electronics</p>
+            </div>
+
+            <div class="auth-body">
+                <div class="auth-tabs">
+                    <button class="tab-btn active" onclick="switchTab(event, 'login')">Sign In</button>
+                    <button class="tab-btn" onclick="switchTab(event, 'signup')">Sign Up</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="login-view" class="form-view active">
+                    <div id="login-alert" class="alert"></div>
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <div class="form-input-wrapper">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" id="login-email" class="form-input" placeholder="name@example.com"
+                                    required>
+                            </div>
+                            <div class="error-message" id="login-email-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <div class="form-input-wrapper">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="login-password" class="form-input with-toggle" placeholder="••••••••"
+                                    required>
+                                <button type="button" class="password-toggle" onclick="togglePassword(this)" id="login-toggle">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="error-message" id="login-password-error"></div>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="login-remember">
+                            <label for="login-remember">Remember me</label>
+                        </div>
+                        <a href="#" class="forgot-link" onclick="handleForgotPassword(event)">Forgot Password?</a>
+                        <button type="submit" class="btn-auth" id="login-btn">Sign In</button>
+                    </form>
+                </div>
+
+                <!-- Signup Form -->
+                <div id="signup-view" class="form-view">
+                    <div id="signup-alert" class="alert"></div>
+                    <form onsubmit="handleSignup(event)">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <div class="form-input-wrapper">
+                                <i class="fa-solid fa-user"></i>
+                                <input type="text" id="signup-name" class="form-input" placeholder="John Doe" required>
+                            </div>
+                            <div class="error-message" id="signup-name-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <div class="form-input-wrapper">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" id="signup-email" class="form-input" placeholder="name@example.com"
+                                    required>
+                            </div>
+                            <div class="error-message" id="signup-email-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <div class="form-input-wrapper">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="signup-password" class="form-input with-toggle"
+                                    placeholder="Min. 6 characters" minlength="6" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword(this)" id="signup-toggle">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="error-message" id="signup-password-error"></div>
+                        </div>
+                        <button type="submit" class="btn-auth" id="signup-btn">Create Account</button>
+                    </form>
+                </div>
+
+                <div class="divider">
+                    <span>OR CONTINUE WITH</span>
+                </div>
+
+                <button class="google-btn" onclick="Auth.loginWithGoogle()">
+                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" width="20">
+                    <span>Google</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="back-home">
+            <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Back to Shop</a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Check session
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (supabase) {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (session) window.location.href = 'profile.html';
+            }
+        });
+
+        function switchTab(e, tab) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if (e && e.target) {
+                e.target.classList.add('active');
+            } else {
+                // Fallback for direct calls
+                const btn = tab === 'login' ? document.querySelector('.auth-tabs .tab-btn:first-child') : document.querySelector('.auth-tabs .tab-btn:last-child');
+                if (btn) btn.classList.add('active');
+            }
+
+            // Update views
+            document.querySelectorAll('.form-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(`${tab}-view`).classList.add('active');
+
+            // Update tagline
+            const tagline = document.getElementById('auth-tagline');
+            if (tab === 'login') {
+                tagline.textContent = 'Welcome back to the future of electronics';
+            } else {
+                tagline.textContent = 'Join the future of electronics today';
+            }
+        }
+
+        // Improved Password visibility toggle
+        function togglePassword(btn) {
+            const wrapper = btn.closest('.form-input-wrapper');
+            const input = wrapper.querySelector('input');
+            const icon = btn.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // Alert management
+        function showAlert(type, message, formType = 'login') {
+            const alertId = `${formType}-alert`;
+            const alertEl = document.getElementById(alertId);
+            alertEl.className = `alert ${type} show`;
+            alertEl.textContent = message;
+            
+            if (type !== 'error') {
+                setTimeout(() => {
+                    alertEl.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        function hideAlert(formType = 'login') {
+            const alertEl = document.getElementById(`${formType}-alert`);
+            alertEl.classList.remove('show');
+        }
+
+        // Error field management
+        function showFieldError(fieldId, message) {
+            const errorEl = document.getElementById(`${fieldId}-error`);
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.classList.add('show');
+            }
+        }
+
+        function hideFieldError(fieldId) {
+            const errorEl = document.getElementById(`${fieldId}-error`);
+            if (errorEl) {
+                errorEl.textContent = '';
+                errorEl.classList.remove('show');
+            }
+        }
+
+        function clearFieldErrors(formType) {
+            document.querySelectorAll(`#${formType}-email-error, #${formType}-password-error, #${formType}-name-error`).forEach(el => {
+                el.textContent = '';
+                el.classList.remove('show');
+            });
+        }
+
+        // Loading state
+        function setLoading(btnId, text = 'Processing...') {
+            const btn = document.getElementById(btnId);
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btn.innerHTML = `<span class="spinner"></span>${text}`;
+        }
+
+        function removeLoading(btnId, text = 'Sign In') {
+            const btn = document.getElementById(btnId);
+            btn.disabled = false;
+            btn.classList.remove('loading');
+            btn.textContent = text;
+        }
+
+        // Remember me functionality
+        function loadRememberedEmail() {
+            const remembered = localStorage.getItem('rememberedEmail');
+            if (remembered) {
+                document.getElementById('login-email').value = remembered;
+                document.getElementById('login-remember').checked = true;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRememberedEmail();
+            
+            // Add event listeners for remember me
+            document.getElementById('login-remember').addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    const email = document.getElementById('login-email').value;
+                    if (email) localStorage.setItem('rememberedEmail', email);
+                } else {
+                    localStorage.removeItem('rememberedEmail');
+                }
+            });
+        });
+
+        // Validation helpers
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            clearFieldErrors('login');
+            
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const rememberMe = document.getElementById('login-remember').checked;
+
+            // Validation
+            if (!email) {
+                showFieldError('login-email', 'Email is required');
+                return;
+            }
+            if (!validateEmail(email)) {
+                showFieldError('login-email', 'Please enter a valid email');
+                return;
+            }
+            if (!password) {
+                showFieldError('login-password', 'Password is required');
+                return;
+            }
+
+            // Remember email
+            if (rememberMe) {
+                localStorage.setItem('rememberedEmail', email);
+            } else {
+                localStorage.removeItem('rememberedEmail');
+            }
+
+            // Show loading state
+            setLoading('login-btn', 'Signing In...');
+            
+            // Call auth
+            Auth.login(email, password).then(() => {
+                removeLoading('login-btn', 'Sign In');
+            }).catch(error => {
+                removeLoading('login-btn', 'Sign In');
+            });
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            clearFieldErrors('signup');
+            
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+
+            // Validation
+            if (!name) {
+                showFieldError('signup-name', 'Full name is required');
+                return;
+            }
+            if (name.length < 2) {
+                showFieldError('signup-name', 'Name must be at least 2 characters');
+                return;
+            }
+            if (!email) {
+                showFieldError('signup-email', 'Email is required');
+                return;
+            }
+            if (!validateEmail(email)) {
+                showFieldError('signup-email', 'Please enter a valid email');
+                return;
+            }
+            if (!password) {
+                showFieldError('signup-password', 'Password is required');
+                return;
+            }
+            if (password.length < 6) {
+                showFieldError('signup-password', 'Password must be at least 6 characters');
+                return;
+            }
+
+            // Show loading state
+            setLoading('signup-btn', 'Creating Account...');
+            
+            // Call auth
+            Auth.signup(email, password, name).then(() => {
+                removeLoading('signup-btn', 'Create Account');
+            }).catch(error => {
+                removeLoading('signup-btn', 'Create Account');
+            });
+        }
+
+        function handleForgotPassword(e) {
+            if (e) e.preventDefault();
+            openForgotPasswordModal();
+        }
+        
+        // Forgot Password Modal Functions
+        function openForgotPasswordModal() {
+            document.getElementById('forgot-password-modal').style.display = 'block';
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            document.getElementById('forgot-email').focus();
+        }
+        
+        function closeForgotPasswordModal() {
+            document.getElementById('forgot-password-modal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            resetForgotPasswordForm();
+        }
+        
+        function resetForgotPasswordForm() {
+            document.getElementById('forgot-email').value = '';
+            document.getElementById('forgot-password-form').style.display = 'block';
+            document.getElementById('forgot-password-success').style.display = 'none';
+            document.getElementById('forgot-submit-btn').disabled = false;
+            document.getElementById('forgot-submit-btn').textContent = 'Send Reset Link';
+            clearFieldErrors('forgot');
+        }
+        
+        function handleForgotPasswordSubmit(e) {
+            e.preventDefault();
+            clearFieldErrors('forgot');
+            
+            const email = document.getElementById('forgot-email').value.trim();
+            
+            // Validation
+            if (!email) {
+                showFieldError('forgot-email', 'Email is required');
+                return;
+            }
+            if (!validateEmail(email)) {
+                showFieldError('forgot-email', 'Please enter a valid email address');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('forgot-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            
+            // Call auth function
+            Auth.forgotPassword(email)
+                .then(() => {
+                    // Show success message
+                    document.getElementById('forgot-password-form').style.display = 'none';
+                    document.getElementById('forgot-password-success').style.display = 'block';
+                })
+                .catch(error => {
+                    showFieldError('forgot-email', error.message);
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Send Reset Link';
+                });
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('forgot-password-modal');
+            if (event.target == modal) {
+                closeForgotPasswordModal();
+            }
+        }
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modal = document.getElementById('forgot-password-modal');
+                if (modal.style.display === 'block') {
+                    closeForgotPasswordModal();
+                }
+            }
+        });
+    </script>
+    
+    <!-- Forgot Password Modal -->
+    <div id="forgot-password-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeForgotPasswordModal()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            
+            <!-- Password Reset Form -->
+            <div id="forgot-password-form">
+                <div class="modal-header">
+                    <h2>Reset Your Password</h2>
+                    <p>Enter your email address and we'll send you a link to reset your password.</p>
+                </div>
+                
+                <div class="modal-body">
+                    <form onsubmit="handleForgotPasswordSubmit(event)">
+                        <div class="modal-form-group">
+                            <label for="forgot-email">Email Address</label>
+                            <div class="modal-input-wrapper">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input type="email" id="forgot-email" class="modal-input" placeholder="name@example.com" required>
+                            </div>
+                            <div class="error-message" id="forgot-email-error"></div>
+                        </div>
+                        
+                        <div class="modal-footer">
+                            <button type="button" class="btn-modal-cancel" onclick="closeForgotPasswordModal()">Cancel</button>
+                            <button type="submit" class="btn-modal-submit" id="forgot-submit-btn">Send Reset Link</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Success Message -->
+            <div id="forgot-password-success" class="modal-success" style="display: none;">
+                <i class="fa-solid fa-check-circle"></i>
+                <h3>Password Reset Email Sent!</h3>
+                <p>We've sent a password reset link to your email address. Please check your inbox and follow the instructions to reset your password.</p>
+                <button class="btn-modal-submit" style="margin-top: 1.5rem;" onclick="closeForgotPasswordModal()">Got It</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

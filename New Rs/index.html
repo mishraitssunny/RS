@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RS Projects - Robotics & Electronics Components</title>
+    <meta name="description"
+        content="RS Projects: Arduino boards, sensors, modules and electronics components for robotics projects. Affordable prices and Cash on Delivery available.">
+    <meta property="og:title" content="RS Projects - Robotics & Electronics Components">
+    <meta property="og:description"
+        content="Shop Arduino boards, sensors, modules and electronics components for your robotics projects. Cash on Delivery available.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <!-- GOOGLE VERIFICATION: Replace content below with your code from Search Console -->
+    <meta name="google-site-verification" content="kn-F9A3-j6Quozcvz9MxSLU6zd-jAR01WayXvDj5udw" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo" id="main-logo">RS<span>PROJECTS</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="orders.html">Orders</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-icons">
+            <div class="navbar-search">
+                <input type="text" id="navbar-search" placeholder="Search products..." class="navbar-search-input"
+                    aria-label="Search products" onkeyup="handleNavbarSearch()">
+                <button class="navbar-search-btn" onclick="performSearch()" aria-label="Search"><i
+                        class="fa-solid fa-magnifying-glass"></i></button>
+                <div class="navbar-search-results" id="navbar-search-results"></div>
+            </div>
+            <button class="mobile-search-icon" onclick="toggleMobileSearch()" aria-label="Open search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="cart.html" class="cart-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="cart-count">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay (Backdrop) -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Mobile Sidebar -->
+    <div class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-header">
+            <a href="index.html" class="logo">RS<span>PROJECTS</span></a>
+            <button class="mobile-close-btn" onclick="toggleMobileMenu()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+
+        <div class="mobile-sidebar-content">
+            <!-- Dynamic Profile Card (handled by auth.js) -->
+            <div id="mobile-profile-section"></div>
+
+            <ul class="mobile-nav-links">
+                <li><a href="index.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-home"></i> Home</a></li>
+                <li><a href="shop.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-cart-shopping"></i> Shop</a>
+                </li>
+                <li><a href="orders.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-clipboard-list"></i>
+                        Orders</a></li>
+                <li><a href="about.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-circle-plus"></i> About</a>
+                </li>
+                <li><a href="contact.html" onclick="toggleMobileMenu()"><i class="fa-solid fa-envelope"></i> Contact</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="mobile-sidebar-footer" id="mobile-logout-container" style="display: none;">
+            <button onclick="Auth.logout()" class="mobile-logout-btn">
+                <i class="fa-solid fa-power-off"></i> Log Out
+            </button>
+        </div>
+    </div>
+
+    <header class="section hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                Components for every robotics idea
+            </h1>
+            <p class="hero-subtitle">
+                Curated Arduino boards, sensors and modules at fair prices, so you can focus on building projects that
+                actually ship.
+            </p>
+            <a href="shop.html" class="btn btn-primary hero-cta">
+                <i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Start shopping
+            </a>
+        </div>
+    </header>
+
+    <!-- Top Categories - Dynamic Loading -->
+    <section class="section"
+        style="padding: 3rem 5%; background: var(--bg-primary); border-bottom: 1px solid var(--border-light);">
+        <h2
+            style="text-align: center; font-size: 2rem; margin-bottom: 2.5rem; color: var(--primary); font-weight: 800;">
+            <i class="fa-solid fa-layer-group" style="margin-right: 0.75rem; color: var(--secondary);"></i>
+            Browse by Category
+        </h2>
+        <div class="categories-grid" id="home-categories-grid">
+            <!-- Categories loaded dynamically from Supabase -->
+            <div style="text-align: center; padding: 2rem; grid-column: 1 / -1; color: var(--text-secondary);">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                <p>Loading categories...</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">Trending Products</h2>
+        <div class="product-grid" id="trending-products-grid">
+            <!-- Loaded dynamically from products.js -->
+        </div>
+    </section>
+
+    <!-- Cloud Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="products.js"></script>
+    <script src="cart.js"></script>
+    <script src="home.js"></script>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col about">
+                <p>Your one-stop shop for high-quality electronics components, robotics kits, and DIY project
+                    essentials. We empower creators to build the future.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="shop.html">Shop Products</a></li>
+                    <li><a href="about.html">About Our Story</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                    <li><a href="orders.html">Track Order</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Product Categories</h4>
+                <ul class="footer-links">
+                    <li><a href="shop.html?cat=arduino">Arduino Boards</a></li>
+                    <li><a href="shop.html?cat=sensors">Sensors & Modules</a></li>
+                    <li><a href="shop.html?cat=displays">LCD & LED Displays</a></li>
+                    <li><a href="shop.html?cat=power">Power Adapters</a></li>
+                    <li><a href="shop.html?cat=accessories">DIY Accessories</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Get In Touch</h4>
+                <ul class="footer-contact">
+                    <li><i class="fa-solid fa-location-dot"></i> <span>123 Robotics Lane, Tech City, India</span></li>
+                    <li><i class="fa-solid fa-phone"></i> <span>+91 9548211242</span></li>
+                    <li><i class="fa-solid fa-envelope"></i> <span>support@electroshop.com</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-bottom-content">
+                <p>&copy; 2024. All rights reserved. | <span class="designer">Designed by sunny mishra</span></p>
+                <div class="payment-methods">
+                    <span class="cod-badge-large"><i class="fa-solid fa-truck-fast"></i> Cash on Delivery
+                        Available</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secret Admin Access - Triple Click on Logo -->
+        <script>
+            (function () {
+                let clickCount = 0;
+                let clickTimer = null;
+                const logo = document.getElementById('main-logo');
+
+                if (logo) {
+                    logo.addEventListener('click', function (e) {
+                        // Prevent default navigation on every click
+                        e.preventDefault();
+                        clickCount++;
+
+                        if (clickTimer) clearTimeout(clickTimer);
+
+                        // Reset after 1.5 seconds - go to home if didn't complete 3 clicks
+                        clickTimer = setTimeout(function () {
+                            if (clickCount > 0 && clickCount < 3) {
+                                window.location.href = 'index.html';
+                            }
+                            clickCount = 0;
+                        }, 1500);
+
+                        // 3 clicks = go to admin login directly
+                        if (clickCount >= 3) {
+                            clearTimeout(clickTimer);
+                            window.location.href = 'admin.html?quick-login=true';
+                            clickCount = 0;
+                        }
+                    });
+                }
+            })();
+        </script>
+    </footer>
+</body>
+
+</html>
